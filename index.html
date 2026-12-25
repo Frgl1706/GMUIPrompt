@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glass Morphism UI Prompt Archive — 過去HTMLチャット再現プロンプト集</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(139, 92, 246, 0.26);
+      --orb-3: rgba(16, 185, 129, 0.18);
+      --glass-blur: 20px;
+      --glass-bg-alpha: 0.56;
+      --glass-border-alpha: 0.13;
+      --glass-radius: 20px;
+      --glass-bg: rgba(15, 23, 42, var(--glass-bg-alpha));
+      --glass-bg-elevated: rgba(20, 30, 54, 0.68);
+      --glass-border: rgba(255, 255, 255, var(--glass-border-alpha));
+      --glass-border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-2: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --danger: #fb7185;
+      --sidebar-w: 256px;
+      --sidebar-w-collapsed: 74px;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Crossfade Layers */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: -12%;
+      opacity: 0;
+      transition: opacity 0.85s var(--ease-smooth);
+      will-change: opacity;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
+    }
+
+    .bg-layer--home {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.30) 0%, transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 60% 82%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
+        linear-gradient(145deg, #060913 0%, #0b1224 55%, #070d18 100%);
+    }
+
+    .bg-layer--scav {
+      background:
+        radial-gradient(circle at 20% 30%, rgba(245, 158, 11, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 78% 24%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(239, 68, 68, 0.14) 0%, transparent 46%),
+        linear-gradient(155deg, #090c0b 0%, #0f1714 52%, #070a0d 100%);
+    }
+
+    .bg-layer--cleaner {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.32) 0%, transparent 42%),
+        radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 46% 52%, rgba(45, 212, 191, 0.16) 0%, transparent 46%),
+        linear-gradient(145deg, #050a16 0%, #0c172e 55%, #060c1b 100%);
+    }
+
+    .bg-layer--system {
+      background:
+        radial-gradient(circle at 16% 78%, rgba(168, 85, 247, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(56, 189, 248, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 55% 45%, rgba(236, 72, 153, 0.12) 0%, transparent 48%),
+        linear-gradient(145deg, #090714 0%, #141029 55%, #070913 100%);
+    }
+
+    /* Subtle dot grid overlay for depth */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.8) 20%, rgba(0,0,0,0.15) 100%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.8) 20%, rgba(0,0,0,0.15) 100%);
+    }
+
+    /* Floating glass orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--orb-1);
+      top: 6%;
+      left: 8%;
+    }
+
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: var(--orb-2);
+      bottom: 8%;
+      right: 10%;
+      animation-delay: -7s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(38px, -28px, 0) scale(1.08); }
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Glass Surface Utility */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--glass-radius);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 18px 44px rgba(0, 0, 0, 0.38);
+    }
+
+    .glass-soft {
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+    }
+
+    /* Collapsible Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(8, 13, 25, 0.64);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border-right: 1px solid rgba(255, 255, 255, 0.09);
+      transition: width 0.42s var(--ease-out-expo), padding 0.42s var(--ease-out-expo);
+      z-index: 30;
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-w-collapsed);
+      padding: 18px 11px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(139, 92, 246, 0.42));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.18);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.24s var(--ease-smooth), transform 0.36s var(--ease-out-expo);
+    }
+
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .sidebar-meta {
+      opacity: 0;
+      transform: translateX(-8px);
+      pointer-events: none;
+      width: 0;
+      overflow: hidden;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition:
+        background 0.25s var(--ease-smooth),
+        color 0.25s var(--ease-smooth),
+        border-color 0.25s var(--ease-smooth),
+        transform 0.2s var(--ease-out-expo);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.14));
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-label {
+      flex: 1;
+      transition: opacity 0.22s var(--ease-smooth), transform 0.32s var(--ease-out-expo);
+    }
+
+    .nav-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      transition: opacity 0.2s var(--ease-smooth);
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .collapse-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar.collapsed .collapse-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .collapse-btn svg {
+      transition: transform 0.38s var(--ease-out-expo);
+      flex-shrink: 0;
+    }
+
+    .sidebar-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 6px;
+      line-height: 1.4;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Fixed Viewport-Safe Tooltip */
+    .fixed-tooltip {
+      position: fixed;
+      z-index: 120;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.97);
+      transition: opacity 0.16s var(--ease-smooth), transform 0.18s var(--ease-out-expo);
+      max-width: 240px;
+      line-height: 1.35;
+    }
+
+    .fixed-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 28px 40px;
+      gap: 20px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s var(--ease-out-expo);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.32));
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.16);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.48), rgba(99, 102, 241, 0.44));
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.30), rgba(56, 189, 248, 0.20));
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .btn-emerald:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.42), rgba(56, 189, 248, 0.28));
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 210px;
+      padding: 8px 12px 8px 34px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 13, 25, 0.45);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, width 0.3s var(--ease-out-expo);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(8, 13, 25, 0.7);
+      width: 245px;
+    }
+
+    /* View Sections */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: panelIn 0.45s var(--ease-out-expo);
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bento Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #ffffff 30%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Notice Banner */
+    .notice-banner {
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-color: rgba(56, 189, 248, 0.25);
+      background: rgba(14, 165, 233, 0.09);
+    }
+
+    .notice-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      margin-top: 1px;
+    }
+
+    .notice-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .notice-text strong {
+      color: #ffffff;
+    }
+
+    /* Archive Card Grid */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .archive-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.28s var(--ease-out-expo), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .archive-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 24px 48px rgba(0, 0, 0, 0.48);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #cbd5e1;
+    }
+
+    .tag-cyan { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.3); color: #bae6fd; }
+    .tag-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3); color: #fde68a; }
+    .tag-violet { background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.34); color: #ddd6fe; }
+    .tag-emerald { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    /* Mini Wireframe Schematics */
+    .wireframe {
+      height: 112px;
+      border-radius: 12px;
+      background: rgba(4, 8, 18, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 8px;
+      display: flex;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .wf-side {
+      width: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 5px 4px;
+      flex-shrink: 0;
+    }
+
+    .wf-dot {
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .wf-dot.active { background: var(--accent); }
+    .wf-dot.amber { background: var(--accent-amber); }
+    .wf-dot.violet { background: var(--accent-2); }
+
+    .wf-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 22px 1fr;
+      gap: 6px;
+    }
+
+    .wf-bar {
+      grid-column: 1 / -1;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 7px;
+    }
+
+    .wf-pill {
+      height: 8px;
+      width: 32px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .wf-block {
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(226, 232, 240, 0.65);
+      gap: 3px;
+    }
+
+    .wf-radar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(52, 211, 153, 0.65);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+      position: relative;
+    }
+
+    .wf-ring {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      border-right-color: #a78bfa;
+    }
+
+    .wf-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 26px;
+    }
+
+    .wf-bars span {
+      width: 5px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, #38bdf8, #6366f1);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Detail Prompt View Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .prompt-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(6, 10, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .prompt-box {
+      background: rgba(4, 7, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.72;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    .prompt-box::-webkit-scrollbar {
+      width: 7px;
+    }
+    .prompt-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+    }
+
+    /* Spec Sidebar Card */
+    .spec-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .spec-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spec-key {
+      color: var(--text-secondary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .spec-val {
+      color: #f8fafc;
+      text-align: right;
+    }
+
+    /* Live Glass Tuner in System Tab */
+    .tuner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .slider-label strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #e0f2fe;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+    }
+
+    .preview-stage {
+      height: 140px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 20% 30%, #38bdf8 0%, transparent 45%),
+        radial-gradient(circle at 75% 70%, #a855f7 0%, transparent 48%),
+        radial-gradient(circle at 50% 20%, #10b981 0%, transparent 42%),
+        #0b1120;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .preview-glass-sample {
+      width: 100%;
+      max-width: 300px;
+      padding: 16px 20px;
+      text-align: center;
+      background: rgba(15, 23, 42, var(--glass-bg-alpha));
+      backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, var(--glass-border-alpha));
+      border-radius: var(--glass-radius);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 36px rgba(0, 0, 0, 0.35);
+      transition: border-radius 0.15s ease;
+    }
+
+    .preview-glass-sample h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preview-glass-sample p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+    }
+
+    /* Custom Glass Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(3, 6, 14, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-smooth);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      padding: 24px;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.34s var(--ease-out-expo);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .evidence-row {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 150;
+      padding: 11px 18px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      color: #ecfdf5;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.34s var(--ease-out-expo);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-105%);
+        transition: transform 0.36s var(--ease-out-expo);
+        width: 260px !important;
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .collapse-btn {
+        display: none;
+      }
+      .main {
+        padding: 14px 14px 32px;
+      }
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tuner-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input, .search-input:focus {
+        width: 160px;
+      }
+    }
+
+    .mobile-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(2, 6, 16, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .mobile-scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Crossfading Backgrounds -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-layer bg-layer--home active" data-bg="home"></div>
+    <div class="bg-layer bg-layer--scav" data-bg="scav"></div>
+    <div class="bg-layer bg-layer--cleaner" data-bg="cleaner"></div>
+    <div class="bg-layer bg-layer--system" data-bg="system"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+
+  <div class="app-shell">
+    <!-- Collapsible Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="ナビゲーション">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">UI Prompt Vault</span>
+          <span class="brand-sub">Glass Morphism Archive</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="home" data-tooltip="アーカイブ概要と検索">
+          <span class="nav-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 10v10h14V10"></path></svg>
+          </span>
+          <span class="nav-label">ホーム / 一覧</span>
+          <span class="nav-badge">3</span>
+        </button>
+
+        <button class="nav-btn" data-tab="scav" data-tooltip="SCAV RAID SYSTEM (02.html) 再現プロンプト">
+          <span class="nav-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path><circle cx="12" cy="12" r="2"></circle></svg>
+          </span>
+          <span class="nav-label">SCAV RAID SYSTEM</span>
+          <span class="nav-badge">02</span>
+        </button>
+
+        <button class="nav-btn" data-tab="cleaner" data-tooltip="Smart Cleaner OS (00.html) 再現プロンプト">
+          <span class="nav-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 9h6v6H9z"></path><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>
+          </span>
+          <span class="nav-label">Smart Cleaner OS</span>
+          <span class="nav-badge">00</span>
+        </button>
+
+        <button class="nav-btn" data-tab="system" data-tooltip="共通 GlassMorph 基盤プロンプト & 調整">
+          <span class="nav-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          </span>
+          <span class="nav-label">共通UI基盤・調整</span>
+          <span class="nav-badge">DS</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="collapse-btn" id="collapseBtn" type="button" data-tooltip="サイドバーを開閉">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span class="nav-label">折りたたむ</span>
+        </button>
+        <div class="sidebar-meta">Source: 2026-11-20 履歴</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="メニューを開く">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">過去HTMLチャット 再現プロンプト一覧</h1>
+            <p class="page-subtitle" id="pageSubtitle">別AI・別環境で99%同一レイアウトを再現するための構造化プロンプト集</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-wrap" id="searchWrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="UI・機能名で絞り込み..." />
+          </div>
+          <button class="btn" id="evidenceBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            抽出根拠
+          </button>
+          <button class="btn btn-primary" id="copyAllBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            一括コピー
+          </button>
+          <button class="btn btn-emerald" id="downloadMdBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            .md保存
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: HOME -->
+      <section class="view-panel active" id="panel-home">
+        <div class="kpi-grid">
+          <div class="glass kpi-card">
+            <span class="kpi-label">検出チャット数</span>
+            <span class="kpi-value">1件</span>
+            <span class="kpi-sub">HTML構造の最適化と再構築</span>
+          </div>
+          <div class="glass kpi-card">
+            <span class="kpi-label">収録プロンプト</span>
+            <span class="kpi-value">3本</span>
+            <span class="kpi-sub">個別UI 2本 ＋ 共通基盤 1本</span>
+          </div>
+          <div class="glass kpi-card">
+            <span class="kpi-label">参照チャット日時</span>
+            <span class="kpi-value">11/20</span>
+            <span class="kpi-sub">2026-11-20 完了ログ</span>
+          </div>
+          <div class="glass kpi-card">
+            <span class="kpi-label">再現方針</span>
+            <span class="kpi-value">99%</span>
+            <span class="kpi-sub">構造・数値・遷移を厳密固定</span>
+          </div>
+        </div>
+
+        <div class="glass notice-banner">
+          <div class="notice-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div class="notice-text">
+            <strong>抽出結果の透明なご案内：</strong>過去の全チャット履歴を確認したところ、HTMLコード関連の会話は <strong>「HTML構造の最適化と再構築」（2026-11-20）の1件</strong> で、その中に <strong><code>02.html</code>（SCAV RAID SYSTEM）</strong> と <strong><code>00.html</code>（Smart Cleaner OS）</strong> の2つの再構築UIが含まれていました。会話ログ本文に元HTMLの全ソースコードまでは保持されていないため、各プロンプトはログで確認できた確定仕様（レイアウト・タブ・アニメーション・モーダル・機能）を厳密に固定したうえで、再現度ブレを防ぐ具体的なCSS数値・グリッド比率・イージング値まで定義しています。
+          </div>
+        </div>
+
+        <div class="archive-grid" id="archiveGrid">
+          <!-- Cards rendered by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 2: SCAV RAID SYSTEM -->
+      <section class="view-panel" id="panel-scav">
+        <div class="detail-grid">
+          <div class="glass prompt-card">
+            <div class="prompt-header">
+              <div>
+                <div class="tag-row" style="margin-bottom:6px;">
+                  <span class="tag tag-amber">02.html 再構築</span>
+                  <span class="tag tag-emerald">Dark Glass</span>
+                  <span class="tag">タクティカル / レーダーUI</span>
+                </div>
+                <h2 class="card-title">SCAV RAID SYSTEM 再現プロンプト</h2>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div class="segmented" data-lang-switch="scav">
+                  <button class="seg-btn active" data-lang="ja" type="button">日本語</button>
+                  <button class="seg-btn" data-lang="en" type="button">English</button>
+                </div>
+                <button class="btn btn-primary copy-target-btn" data-copy-key="scav" type="button">コピー</button>
+              </div>
+            </div>
+            <pre class="prompt-box" id="prompt-scav"></pre>
+          </div>
+
+          <aside class="glass spec-card">
+            <div>
+              <h3 class="spec-section-title">確定UI構成チェックリスト</h3>
+              <ul class="spec-list">
+                <li class="spec-item"><span class="spec-key">元ファイル</span><span class="spec-val">02.html → 単一HTML</span></li>
+                <li class="spec-item"><span class="spec-key">外観基準</span><span class="spec-val">ダーク・グラスモーフィズム</span></li>
+                <li class="spec-item"><span class="spec-key">背景演出</span><span class="spec-val">タブ切替クロスフェード (3枚)</span></li>
+                <li class="spec-item"><span class="spec-key">サイドバー</span><span class="spec-val">左開閉式 (cubic-bezier遷移)</span></li>
+                <li class="spec-item"><span class="spec-key">タブ1: ホーム</span><span class="spec-val">RADIO / ENGAGE / HEAL / NEW RAID + レーダー</span></li>
+                <li class="spec-item"><span class="spec-key">タブ2: 他の機能</span><span class="spec-val">Bentoグリッド (無線デコーダ・装備比較等)</span></li>
+                <li class="spec-item"><span class="spec-key">タブ3: その他</span><span class="spec-val">日本語／英語即時切替・利用規約</span></li>
+                <li class="spec-item"><span class="spec-key">共通UI</span><span class="spec-val">固定ツールチップ・帰還記録ガラスモーダル</span></li>
+              </ul>
+            </div>
+            <div class="glass-soft" style="padding:14px;">
+              <h4 style="font-size:12px; color:#fde68a; margin-bottom:6px;">再現のコツ</h4>
+              <p style="font-size:12px; line-height:1.55; color:#cbd5e1;">
+                別AIで出力する際は、サイドバーの幅遷移（<code>248px ↔ 72px</code>）とレーダー操作パネルの配置比率をそのまま維持し、<code>alert()</code> や外部CSS分割を禁止する一文を必ず残すと崩れが最小になります。
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 3: SMART CLEANER OS -->
+      <section class="view-panel" id="panel-cleaner">
+        <div class="detail-grid">
+          <div class="glass prompt-card">
+            <div class="prompt-header">
+              <div>
+                <div class="tag-row" style="margin-bottom:6px;">
+                  <span class="tag tag-cyan">00.html 再構築</span>
+                  <span class="tag tag-violet">Bento Grid</span>
+                  <span class="tag">診断 / リアルタイムグラフ</span>
+                </div>
+                <h2 class="card-title">Smart Cleaner OS 再現プロンプト</h2>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div class="segmented" data-lang-switch="cleaner">
+                  <button class="seg-btn active" data-lang="ja" type="button">日本語</button>
+                  <button class="seg-btn" data-lang="en" type="button">English</button>
+                </div>
+                <button class="btn btn-primary copy-target-btn" data-copy-key="cleaner" type="button">コピー</button>
+              </div>
+            </div>
+            <pre class="prompt-box" id="prompt-cleaner"></pre>
+          </div>
+
+          <aside class="glass spec-card">
+            <div>
+              <h3 class="spec-section-title">確定UI構成チェックリスト</h3>
+              <ul class="spec-list">
+                <li class="spec-item"><span class="spec-key">元ファイル</span><span class="spec-val">00.html → 単一HTML</span></li>
+                <li class="spec-item"><span class="spec-key">外観基準</span><span class="spec-val">ダーク・グラスモーフィズム</span></li>
+                <li class="spec-item"><span class="spec-key">背景演出</span><span class="spec-val">タブ切替クロスフェード (3枚)</span></li>
+                <li class="spec-item"><span class="spec-key">サイドバー</span><span class="spec-val">左開閉式 (cubic-bezier遷移)</span></li>
+                <li class="spec-item"><span class="spec-key">タブ1: ホーム</span><span class="spec-val">スマホ診断・CPU温度モニター</span></li>
+                <li class="spec-item"><span class="spec-key">タブ2: 他の機能</span><span class="spec-val">CPU/RAMグラフ・ストレージ円グラフ・評価・AI最適化デモ</span></li>
+                <li class="spec-item"><span class="spec-key">タブ3: その他</span><span class="spec-val">日本語／英語即時切替・利用規約</span></li>
+                <li class="spec-item"><span class="spec-key">共通UI</span><span class="spec-val">固定ツールチップ・診断保存/デモ購入モーダル</span></li>
+              </ul>
+            </div>
+            <div class="glass-soft" style="padding:14px;">
+              <h4 style="font-size:12px; color:#bae6fd; margin-bottom:6px;">再現のコツ</h4>
+              <p style="font-size:12px; line-height:1.55; color:#cbd5e1;">
+                CPU/RAM折れ線とストレージ円グラフは固定高コンテナ内に配置し、Canvas（または軽量SVG）で描画する指定にしているため、別AIでも縦伸びやライブラリ読み込みエラーが起きにくくなります。
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 4: COMMON SYSTEM & TUNER -->
+      <section class="view-panel" id="panel-system">
+        <div class="detail-grid">
+          <div class="glass prompt-card">
+            <div class="prompt-header">
+              <div>
+                <div class="tag-row" style="margin-bottom:6px;">
+                  <span class="tag tag-violet">GlassMorph_Easing 準拠</span>
+                  <span class="tag tag-cyan">数値連動マスター</span>
+                </div>
+                <h2 class="card-title">共通デザインシステム再現プロンプト</h2>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <div class="segmented" data-lang-switch="system">
+                  <button class="seg-btn active" data-lang="ja" type="button">日本語</button>
+                  <button class="seg-btn" data-lang="en" type="button">English</button>
+                </div>
+                <button class="btn btn-primary copy-target-btn" data-copy-key="system" type="button">コピー</button>
+              </div>
+            </div>
+            <pre class="prompt-box" id="prompt-system"></pre>
+          </div>
+
+          <aside class="glass spec-card">
+            <div>
+              <h3 class="spec-section-title">リアルタイム ガラス質感チューナー</h3>
+              <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+                スライダーを動かすと、この画面全体と左のマスタープロンプト内のCSS数値が即時更新されます。
+              </p>
+              <div class="preview-stage">
+                <div class="preview-glass-sample">
+                  <h4>Frosted Glass Surface</h4>
+                  <p id="previewReadout">blur(20px) / alpha 0.56</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="tuner-grid">
+              <div class="slider-group">
+                <label class="slider-label" for="blurRange">Blur ぼかし <strong id="blurVal">20px</strong></label>
+                <input id="blurRange" type="range" min="4" max="40" value="20" />
+              </div>
+              <div class="slider-group">
+                <label class="slider-label" for="alphaRange">背景不透明度 <strong id="alphaVal">0.56</strong></label>
+                <input id="alphaRange" type="range" min="20" max="88" value="56" />
+              </div>
+              <div class="slider-group">
+                <label class="slider-label" for="borderRange">枠線アルファ <strong id="borderVal">0.13</strong></label>
+                <input id="borderRange" type="range" min="4" max="35" value="13" />
+              </div>
+              <div class="slider-group">
+                <label class="slider-label" for="radiusRange">角丸 Radius <strong id="radiusVal">20px</strong></label>
+                <input id="radiusRange" type="range" min="8" max="32" value="20" />
+              </div>
+            </div>
+
+            <button class="btn" id="resetTunerBtn" type="button" style="justify-content:center;">初期値にリセット</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Evidence Modal -->
+  <div class="modal-backdrop" id="evidenceModal" role="dialog" aria-modal="true" aria-labelledby="evidenceTitle">
+    <div class="glass modal-panel">
+      <div class="modal-head">
+        <h3 id="evidenceTitle" style="font-size:16px; font-weight:700;">過去チャット抽出根拠レポート</h3>
+        <button class="modal-close" id="closeModalBtn" type="button" aria-label="閉じる">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="evidence-row">
+          <strong style="color:#fff;">対象チャット：</strong>HTML構造の最適化と再構築（完了：2026-11-20）<br />
+          <span style="color:#94a3b8; font-size:12px;">全履歴2件のうち、HTMLコード関連はこの1チャット（＋本チャット）のみでした。</span>
+        </div>
+        <div class="evidence-row">
+          <strong style="color:#fde68a;">抽出UI ①：SCAV RAID SYSTEM（元ファイル 02.html）</strong><br />
+          ホーム（<code>RADIO</code>・<code>ENGAGE</code>・<code>HEAL</code>・<code>NEW RAID</code>・レーダー）、他の機能（無線デコーダ・装備比較等のグリッドカード）、その他（日英切替・利用規約）、帰還記録ガラスモーダル。
+        </div>
+        <div class="evidence-row">
+          <strong style="color:#bae6fd;">抽出UI ②：Smart Cleaner OS（元ファイル 00.html）</strong><br />
+          ホーム（スマホ診断・CPU温度モニター）、他の機能（CPU/RAMリアルタイムグラフ・ストレージ円グラフ・ユーザー評価・AI最適化デモ）、その他（日英切替・利用規約）、診断保存／デモ購入ガラスモーダル。
+        </div>
+        <div class="evidence-row">
+          <strong style="color:#ddd6fe;">共通ガイドライン（GlassMorph_EasingAnimation.md 準拠）</strong><br />
+          ダーク・グラスモーフィズム、3タブ背景クロスフェード、<code>cubic-bezier</code> 開閉左サイドバー、画面端で見切れない固定ツールチップ、カスタムガラスモーダル、単一HTML完結。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viewport-Safe Fixed Tooltip -->
+  <div class="fixed-tooltip" id="fixedTooltip" role="tooltip"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toastMsg">クリップボードにコピーしました</span>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        activeTab: "home",
+        search: "",
+        promptLang: {
+          scav: "ja",
+          cleaner: "ja",
+          system: "ja"
+        },
+        glass: {
+          blur: 20,
+          alpha: 0.56,
+          border: 0.13,
+          radius: 20
+        }
+      };
+
+      const meta = {
+        home: {
+          title: "過去HTMLチャット 再現プロンプト一覧",
+          subtitle: "別AI・別環境で99%同一レイアウトを再現するための構造化プロンプト集"
+        },
+        scav: {
+          title: "SCAV RAID SYSTEM (02.html)",
+          subtitle: "タクティカル・レーダーUI / 帰還記録モーダル / ダーク・グラスモーフィズム"
+        },
+        cleaner: {
+          title: "Smart Cleaner OS (00.html)",
+          subtitle: "スマホ診断・CPU/RAMリアルタイムグラフ・円グラフ・AI最適化デモ"
+        },
+        system: {
+          title: "共通UI基盤・ガラス質感チューナー",
+          subtitle: "GlassMorph_EasingAnimation ガイドラインの数値連動マスタープロンプト"
+        }
+      };
+
+      const archiveItems = [
+        {
+          id: "scav",
+          title: "SCAV RAID SYSTEM",
+          source: "02.html 再構築",
+          tags: [
+            { label: "02.html", cls: "tag-amber" },
+            { label: "レーダーUI", cls: "tag-emerald" },
+            { label: "3タブ開閉式", cls: "" }
+          ],
+          desc: "RADIO・ENGAGE・HEAL・NEW RAID とレーダー操作、無線デコーダ・装備比較 Bento グリッド、帰還記録のガラスモーダルを備えたタクティカルUI。",
+          keywords: "scav raid system 02.html radio engage heal new raid レーダー 無線デコーダ 装備比較 帰還記録",
+          wireframe: `
+            <div class="wf-side">
+              <div class="wf-dot amber"></div>
+              <div class="wf-dot"></div>
+              <div class="wf-dot"></div>
+            </div>
+            <div class="wf-body">
+              <div class="wf-bar"><div class="wf-pill"></div><div class="wf-pill" style="width:18px;margin-left:auto;"></div></div>
+              <div class="wf-block" style="grid-column:span 2;"><div class="wf-radar"></div><span>RADAR</span></div>
+              <div class="wf-block"><span>RADIO</span><span>ENGAGE</span></div>
+            </div>`
+        },
+        {
+          id: "cleaner",
+          title: "Smart Cleaner OS",
+          source: "00.html 再構築",
+          tags: [
+            { label: "00.html", cls: "tag-cyan" },
+            { label: "リアルタイム計測", cls: "tag-violet" },
+            { label: "円グラフ", cls: "" }
+          ],
+          desc: "スマホ診断・CPU温度モニター、CPU/RAMリアルタイムグラフ・ストレージ円グラフ・ユーザー評価・AI最適化デモ、デモ購入モーダルを備えたOS風UI。",
+          keywords: "smart cleaner os 00.html スマホ診断 cpu温度 ram グラフ ストレージ 円グラフ ai最適化 デモ購入",
+          wireframe: `
+            <div class="wf-side">
+              <div class="wf-dot active"></div>
+              <div class="wf-dot"></div>
+              <div class="wf-dot"></div>
+            </div>
+            <div class="wf-body">
+              <div class="wf-bar"><div class="wf-pill"></div><div class="wf-pill" style="width:24px;margin-left:auto;"></div></div>
+              <div class="wf-block"><div class="wf-bars"><span style="height:40%"></span><span style="height:75%"></span><span style="height:55%"></span><span style="height:90%"></span></div><span>CPU/RAM</span></div>
+              <div class="wf-block"><div class="wf-ring"></div><span>STORAGE</span></div>
+              <div class="wf-block"><span>AI OPT</span></div>
+            </div>`
+        },
+        {
+          id: "system",
+          title: "共通 Glass Morphism 基盤",
+          source: "GlassMorph_EasingAnimation",
+          tags: [
+            { label: "Design System", cls: "tag-violet" },
+            { label: "cubic-bezier", cls: "tag-cyan" },
+            { label: "数値調整可", cls: "tag-emerald" }
+          ],
+          desc: "過去HTML再構築チャット全体に共通する「背景クロスフェード・開閉左サイドバー・固定ツールチップ・ガラスモーダル・日英切替」の再利用マスター仕様。",
+          keywords: "glass morphism 共通 基盤 サイドバー クロスフェード ツールチップ モーダル easing cubic-bezier bento",
+          wireframe: `
+            <div class="wf-side">
+              <div class="wf-dot violet"></div>
+              <div class="wf-dot"></div>
+              <div class="wf-dot"></div>
+            </div>
+            <div class="wf-body">
+              <div class="wf-bar"><div class="wf-pill" style="width:48px;"></div></div>
+              <div class="wf-block" style="grid-column:span 3;"><span>BLUR + ALPHA + EASING SPEC</span></div>
+            </div>`
+        }
+      ];
+
+      function buildPrompts() {
+        const g = state.glass;
+        return {
+          scav: {
+            ja: `# 再現指示: SCAV RAID SYSTEM（ダーク・グラスモーフィズム単一HTML）
+
+あなたはフロントエンドUIエンジニアです。以下のレイアウト・視覚仕様・アニメーション・機能要件を厳密に守り、**単一のHTMLファイル（HTML / CSS / JSすべてインライン、外部ビルド不要）**で「SCAV RAID SYSTEM」を構築してください。
+
+## 1. 全体アーキテクチャ & 視覚トークン
+- テーマ: ダーク・グラスモーフィズム（タクティカル＆サイバー雰囲気）
+- ベース背景色: \`#070a0d\` ～ \`#0f1714\` の深いダークグラデーション
+- アクセントカラー: アンバー \`#f59e0b\`（警告・強調）、エメラルド \`#10b981\`（レーダー・正常）、クリムゾン \`#ef4444\`（交戦・危険）
+- ガラスサーフェス:
+  - \`background: rgba(15, 23, 20, ${g.alpha.toFixed(2)});\`
+  - \`backdrop-filter: blur(${g.blur}px) saturate(160%);\`
+  - \`border: 1px solid rgba(255, 255, 255, ${g.border.toFixed(2)});\`
+  - \`border-radius: ${g.radius}px;\`
+  - \`box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 44px rgba(0,0,0,0.45);\`
+- 背景レイヤー: \`position: fixed; inset: 0;\` にタブごとの背景ビジュアルを3枚重ね、タブ切替時に \`opacity\` のクロスフェード（\`transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1)\`）で滑らかに切り替えること。外部画像URLが読めない環境でも成立するよう、多層CSSラジアルグラデーション＆ドットグリッドを内蔵すること。
+
+## 2. レイアウト構成（デスクトップ & モバイル対応）
+- **左サイドバー（開閉可能）**:
+  - 展開時幅 \`248px\` ⇔ 折りたたみ時幅 \`72px\`
+  - 開閉アニメーションは \`cubic-bezier(0.22, 1, 0.36, 1)\`（\`0.42s\`）で幅・ラベルの \`opacity\` / \`transform\` を滑らかに遷移させること。
+  - ナビゲーションは以下の **3タブ固定**:
+    1. \`ホーム\`（メイン・タクティカル操作盤）
+    2. \`他の機能\`（Bentoグリッド機能カード）
+    3. \`その他\`（言語切替・利用規約）
+  - 折りたたみ時にアイコンへホバーすると、**画面端で見切れない \`position: fixed\` ツールチップ**を表示すること（\`getBoundingClientRect()\` でビューポート上下左右の境界をクランプ計算）。
+- **モバイル幅（<=768px）**: サイドバーをドロワー化し、メインコンテンツは横スクロール無しで1カラムに再配置すること。
+
+## 3. 各タブの詳細UI構成
+### タブ1「ホーム」
+- 上部ステータスバー（レイド状態・体力・経過時間・ログ件数を表示）
+- Bentoグリッド2カラム構成:
+  - 左（広め）: **インタラクティブ・レーダーUI**（CanvasまたはSVGで同心円グリッド＋回転スウィープ＋検出ターゲットBlip描画。クリックでスキャン／ターゲット選択可能）
+  - 右: **4つの主要アクションボタン群**（押し込み感と状態変化を実装）
+    - \`RADIO\`（通信・ログ受信）
+    - \`ENGAGE\`（交戦シミュレーション／HPやログ更新）
+    - \`HEAL\`（回復アクション／HP回復演出）
+    - \`NEW RAID\`（新規レイド初期化／帰還記録モーダル呼び出し導線）
+- 下部: リアルタイム・アクションログパネル
+
+### タブ2「他の機能」
+- レスポンシブ Bento グリッドカード（\`grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))\`）
+  - **無線デコーダ**カード（暗号テキスト入力→即時デコード結果表示）
+  - **装備比較**カード（複数装備の重量・防御・コスト比較テーブル＋選択ハイライト）
+  - その他補助ユーティリティカード（統計サマリー・帰還記録一覧など）
+
+### タブ3「その他」
+- **日本語／英語の即時切り替えトグル**（押下時にナビ・見出し・ボタン・モーダル文言を全画面即時反映）
+- 利用規約カード（見出し＋読みやすい段落構成）
+
+## 4. カスタムガラスモーダル & 制約
+- \`alert()\` / \`confirm()\` / \`prompt()\` は **絶対に使用禁止**。
+- **帰還記録の保存モーダル**をガラスUIで実装（背景ブラー＋スケールフェード表示、記録タイトル・メモ入力・保存ボタン・ローカル配列への追加反映・Escキー＆背景クリックで閉じる）。
+- すべてのボタン・タブ・トグル・入力欄は実際に状態を変更して画面を再描画すること（ダミー・未実装コントロール禁止）。
+- 単一HTML内に完結させ、外部ローカルファイルパス（\`style.css\` 等）は参照しないこと。`,
+            en: `# Reproduction Prompt: SCAV RAID SYSTEM (Dark Glass Morphism Single-File HTML)
+
+Build "SCAV RAID SYSTEM" as a **single self-contained HTML file** (all CSS and JavaScript inline, no build step or local asset references). Reproduce the layout, visual styling, easing animations, and interactive controls with 99% fidelity.
+
+## 1. Visual Tokens & Ambient Stage
+- Aesthetic: Dark Glass Morphism with tactical radar atmosphere.
+- Base palette: Deep dark obsidian-emerald background (\`#070a0d\` to \`#0f1714\`), accents in amber (\`#f59e0b\`), emerald (\`#10b981\`), and crimson (\`#ef4444\`).
+- Glass card surface:
+  - \`background: rgba(15, 23, 20, ${g.alpha.toFixed(2)});\`
+  - \`backdrop-filter: blur(${g.blur}px) saturate(160%);\`
+  - \`border: 1px solid rgba(255, 255, 255, ${g.border.toFixed(2)});\`
+  - \`border-radius: ${g.radius}px;\`
+  - \`box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 44px rgba(0,0,0,0.45);\`
+- Background crossfade: Three layered fixed backgrounds (one per tab) that smoothly crossfade via \`opacity\` (\`0.8s cubic-bezier(0.4, 0, 0.2, 1)\`). Use rich multi-layer CSS radial gradients so it works with zero external image failures.
+
+## 2. Shell Layout & Motion
+- **Collapsible left sidebar**: Smoothly animates between \`248px\` (expanded) and \`72px\` (collapsed) using \`cubic-bezier(0.22, 1, 0.36, 1)\` (\`0.42s\`). Fade and slide labels cleanly.
+- **Exact 3 tabs**: \`Home\`, \`Other Features\`, \`Others\`.
+- **Viewport-safe fixed tooltip**: Render a single \`position: fixed\` glass tooltip clamped to viewport edges via \`getBoundingClientRect()\` so tooltips never clip.
+- **Responsive**: Convert sidebar to a drawer below \`768px\`; prevent horizontal overflow.
+
+## 3. Tab UI Specifications
+- **Tab 1 — Home**: Status header (raid status, HP, elapsed timer, log count), interactive Radar panel (Canvas/SVG concentric rings, sweeping beam, clickable blips), and 4 working primary action buttons: \`RADIO\`, \`ENGAGE\`, \`HEAL\`, \`NEW RAID\`, plus a live event log.
+- **Tab 2 — Other Features**: Responsive Bento grid featuring a live **Radio Decoder** card, an **Equipment Comparison** card, and raid record summary cards.
+- **Tab 3 — Others**: Instant **Japanese / English (JP/EN)** language switcher updating all UI strings live, plus a Terms of Use glass card.
+
+## 4. Custom Modal & Quality Rules
+- Never use \`alert()\`, \`confirm()\`, or \`prompt()\`.
+- Include a **custom glass modal** to save return/raid records (title, notes, Save action updates in-memory list, closes via Esc or backdrop click).
+- Every control must visibly update state and re-render. No stubs or placeholder links.`
+          },
+          cleaner: {
+            ja: `# 再現指示: Smart Cleaner OS（ダーク・グラスモーフィズム単一HTML）
+
+あなたはフロントエンドUIエンジニアです。以下のレイアウト・デザイン・データ可視化・アニメーション要件を厳密に守り、**単一のHTMLファイル（HTML / CSS / JSすべてインライン、外部ローカルファイル不要）**で「Smart Cleaner OS」を構築してください。
+
+## 1. 全体アーキテクチャ & 視覚トークン
+- テーマ: ダーク・グラスモーフィズム（クリーンOS・システム最適化ダッシュボード）
+- ベース背景色: \`#050a16\` ～ \`#0c172e\` のディープネイビー・グラデーション
+- アクセントカラー: シアン \`#38bdf8\`（CPU・診断）、インディゴ/バイオレット \`#8b5cf6\`（RAM・AI）、エメラルド \`#10b981\`（正常・最適化完了）
+- ガラスサーフェス:
+  - \`background: rgba(15, 23, 42, ${g.alpha.toFixed(2)});\`
+  - \`backdrop-filter: blur(${g.blur}px) saturate(165%);\`
+  - \`border: 1px solid rgba(255, 255, 255, ${g.border.toFixed(2)});\`
+  - \`border-radius: ${g.radius}px;\`
+  - \`box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 44px rgba(0,0,0,0.40);\`
+- 背景レイヤー: タブごとに切り替わる3枚の背景レイヤーを \`opacity\` クロスフェード（\`0.8s cubic-bezier(0.4, 0, 0.2, 1)\`）で滑らかに遷移。
+
+## 2. レイアウト構成（デスクトップ & モバイル対応）
+- **左サイドバー（開閉可能）**:
+  - 展開 \`248px\` ⇔ 折りたたみ \`72px\`（\`cubic-bezier(0.22, 1, 0.36, 1)\` で幅・ラベルを滑らかに開閉）
+  - 固定 **3タブ構成**: \`ホーム\` / \`他の機能\` / \`その他\`
+  - 画面端で見切れない \`position: fixed\` ガラスツールチップ（\`getBoundingClientRect()\` で境界クランプ）
+- **モバイル幅（<=768px）**: サイドバーはスライドドロワー化し、カード群は1カラムで折り返すこと。
+
+## 3. 各タブの詳細UI構成
+### タブ1「ホーム」
+- **スマホ診断パネル**（総合スコア、ジャンク容量、メモリ解放余地、「診断を実行」ボタンとプログレス演出）
+- **CPU温度モニター**（現在温度 \`°C\`・負荷ゲージ・ステータスバッジ・リアルタイム微変動）
+- 診断結果の保存ボタン（カスタムガラスモーダルを開く）
+
+### タブ2「他の機能」（Bentoグリッド構成）
+- **CPU / RAM リアルタイムグラフ**（固定高コンテナ \`height: 240px\` 内に Canvas または SVG で折れ線・エリアグラフを描画し、定期更新）
+- **ストレージ円グラフ（ドーナツチャート）**（アプリ／写真・動画／システム／空き容量の内訳と凡例）
+- **ユーザー評価セクション**（星評価・レビューカード）
+- **AI最適化デモ**（実行ボタン→アニメーション進行→解放結果とデモ購入フロー導線）
+
+### タブ3「その他」
+- **日本語／英語の即時切り替えトグル**（全画面テキストを即時翻訳反映）
+- 利用規約カード
+
+## 4. カスタムガラスモーダル & 制約
+- \`alert()\` / \`confirm()\` / \`prompt()\` は使用禁止。
+- **診断保存モーダル** と **デモ購入フローモーダル** をカスタムガラスUIで実装すること（Escキー／背景クリック対応、トースト通知付き）。
+- 外部CDNの障害でグラフが空白にならないよう、標準Canvas 2DまたはSVGで堅牢に描画すること。`,
+            en: `# Reproduction Prompt: Smart Cleaner OS (Dark Glass Morphism Single-File HTML)
+
+Build "Smart Cleaner OS" as a **single self-contained HTML file** (inline CSS and JavaScript, no external local dependencies). Reproduce the exact layout, glass aesthetic, easing animations, charts, and modals.
+
+## 1. Visual Tokens & Ambient Stage
+- Aesthetic: Dark Glass Morphism system cleaner & diagnostic OS dashboard.
+- Palette: Deep navy base (\`#050a16\` to \`#0c172e\`) with cyan (\`#38bdf8\`), violet (\`#8b5cf6\`), and emerald (\`#10b981\`) accents.
+- Glass surface:
+  - \`background: rgba(15, 23, 42, ${g.alpha.toFixed(2)});\`
+  - \`backdrop-filter: blur(${g.blur}px) saturate(165%);\`
+  - \`border: 1px solid rgba(255, 255, 255, ${g.border.toFixed(2)});\`
+  - \`border-radius: ${g.radius}px;\`
+  - \`box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 18px 44px rgba(0,0,0,0.40);\`
+- Background crossfade: Three layered backgrounds transitioning smoothly via \`opacity\` on tab change (\`0.8s cubic-bezier(0.4, 0, 0.2, 1)\`).
+
+## 2. Shell Layout & Motion
+- **Collapsible left sidebar**: \`248px\` expanded ↔ \`72px\` collapsed with \`cubic-bezier(0.22, 1, 0.36, 1)\` (\`0.42s\`).
+- **3 fixed tabs**: \`Home\`, \`Other Features\`, \`Others\`.
+- **Viewport-clamped fixed tooltip**: Never clipped at viewport edges.
+- **Responsive**: Slide-out drawer sidebar below \`768px\`, fluid Bento grid with no horizontal overflow.
+
+## 3. Tab UI Specifications
+- **Tab 1 — Home**: Smartphone diagnostic panel (overall score, junk cache size, animated scan action), CPU temperature monitor (°C readout, thermal bar, live jitter), and Save Diagnosis modal trigger.
+- **Tab 2 — Other Features**: Bento grid with:
+  1. **CPU / RAM real-time line chart** inside a fixed-height container (\`240px\`, pure Canvas/SVG so it never fails offline).
+  2. **Storage donut/pie chart** (Apps, Media, System, Free space + legend).
+  3. **User ratings & reviews** cards.
+  4. **AI Optimization Demo** interactive runner leading to a demo purchase modal.
+- **Tab 3 — Others**: Live **JP / EN language toggle** and Terms of Use panel.
+
+## 4. Custom Glass Modals & Constraints
+- No \`alert()\`, \`confirm()\`, or \`prompt()\`.
+- Implement custom glass modals for **Save Diagnosis** and **Demo Purchase Flow** with toast feedback and keyboard Esc close.`
+          },
+          system: {
+            ja: `# 共通マスター仕様: Glass Morphism & Easing Animation UI 基盤
+
+過去のHTML再構築チャットで確立された共通デザインシステムです。任意のWebアプリ・ダッシュボードを別AIで作る際に、以下のブロックをプロンプト先頭へ貼り付けて使用してください。
+
+## 1. CSSカスタムプロパティ（現在のチューナー数値連動）
+\`\`\`css
+:root {
+  --bg-base: #060913;
+  --glass-blur: ${g.blur}px;
+  --glass-bg-alpha: ${g.alpha.toFixed(2)};
+  --glass-border-alpha: ${g.border.toFixed(2)};
+  --glass-radius: ${g.radius}px;
+  --glass-bg: rgba(15, 23, 42, var(--glass-bg-alpha));
+  --glass-border: rgba(255, 255, 255, var(--glass-border-alpha));
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+}
+\`\`\`
+
+## 2. 必須ビジュアル＆モーション原則
+1. **ダーク・グラスモーフィズム階層**: 背景（固定グラデーション＋ぼかしオーブ）→ ガラスパネル（\`backdrop-filter: blur(var(--glass-blur)) saturate(165%)\`＋1px半透明ボーダー＋上部 \`inset\` ハイライト）→ コンテンツの3層構造を厳守。
+2. **背景クロスフェード**: 各タブに対応する背景レイヤーを \`position: fixed; inset: 0;\` で重ね、\`.active\` クラスの \`opacity: 0 → 1\` で \`0.8s var(--ease-smooth)\` 遷移させる。
+3. **開閉可能左サイドバー**: \`width\` とラベルの \`opacity\` / \`translateX\` を \`var(--ease-out-expo)\` で同期遷移させる。モバイル幅（\`<=768px\`）ではオーバーレイドロワー化。
+4. **画面端で見切れない固定ツールチップ**: 単一の \`position: fixed\` 要素を使い、ホバー時に \`getBoundingClientRect()\` と \`window.innerWidth / innerHeight\` を比較して座標をクランプする。
+5. **カスタムガラスモーダル**: ネイティブの \`alert/confirm/prompt\` を禁止し、背景ブラー＋スケールフェードするガラスモーダルとトースト通知を使う。
+6. **Bentoグリッド＆即時バイリンガル**: タブ2の機能群は \`repeat(auto-fit, minmax(260px, 1fr))\` のBentoカードで構成し、タブ3「その他」に日本語／英語の即時切替と利用規約を配置する。
+7. **単一HTML完結**: CSSとJSをインライン化し、未実装のボタンや切れた外部ファイル参照を残さない。`,
+            en: `# Master Design System Prompt: Glass Morphism & Easing Animation UI
+
+Use this reusable foundation block at the top of any prompt to reproduce the exact visual shell, glass tokens, and motion grammar across projects.
+
+## 1. CSS Design Tokens (Live-Synced with Tuner)
+\`\`\`css
+:root {
+  --bg-base: #060913;
+  --glass-blur: ${g.blur}px;
+  --glass-bg-alpha: ${g.alpha.toFixed(2)};
+  --glass-border-alpha: ${g.border.toFixed(2)};
+  --glass-radius: ${g.radius}px;
+  --glass-bg: rgba(15, 23, 42, var(--glass-bg-alpha));
+  --glass-border: rgba(255, 255, 255, var(--glass-border-alpha));
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+}
+\`\`\`
+
+## 2. Mandatory Layout & Motion Rules
+1. **3-Layer Dark Glass Depth**: Fixed ambient gradient + glowing orbs → frosted glass surface (\`backdrop-filter: blur(var(--glass-blur)) saturate(165%)\` + 1px translucent border + top inset highlight) → crisp high-contrast content.
+2. **Tab Background Crossfade**: Stack one fixed background layer per tab and crossfade via \`opacity\` over \`0.8s var(--ease-smooth)\`.
+3. **Collapsible Left Sidebar**: Animate width (\`248px ↔ 72px\`) and label opacity/translateX with \`var(--ease-out-expo)\`. Switch to an overlay drawer below \`768px\`.
+4. **Viewport-Clamped Fixed Tooltip**: One shared \`position: fixed\` tooltip clamped against viewport bounds using \`getBoundingClientRect()\`.
+5. **Custom Glass Modals & Toasts**: Never use \`alert/confirm/prompt\`; use blurred glass modals with scale-fade entrance and toast notifications.
+6. **Bento Grid & Instant JP/EN i18n**: Organize secondary features in responsive Bento cards and place JP/EN instant switching plus Terms inside the Others tab.
+7. **Single-File Output**: Keep HTML, CSS, and JS completely self-contained with zero dead controls.`
+          }
+        };
+      }
+
+      // DOM Refs
+      const sidebar = document.getElementById("sidebar");
+      const collapseBtn = document.getElementById("collapseBtn");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileScrim = document.getElementById("mobileScrim");
+      const pageTitle = document.getElementById("pageTitle");
+      const pageSubtitle = document.getElementById("pageSubtitle");
+      const searchWrap = document.getElementById("searchWrap");
+      const searchInput = document.getElementById("searchInput");
+      const archiveGrid = document.getElementById("archiveGrid");
+      const tooltip = document.getElementById("fixedTooltip");
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      const evidenceModal = document.getElementById("evidenceModal");
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+      }
+
+      function copyText(text, msg = "クリップボードにコピーしました") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(msg);
+        } catch (e) {
+          showToast("コピーに失敗しました");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".view-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `panel-${tabId}`);
+        });
+        document.querySelectorAll(".bg-layer").forEach((bg) => {
+          bg.classList.toggle("active", bg.dataset.bg === tabId);
+        });
+        pageTitle.textContent = meta[tabId].title;
+        pageSubtitle.textContent = meta[tabId].subtitle;
+        searchWrap.style.display = tabId === "home" ? "flex" : "none";
+        closeMobileDrawer();
+      }
+
+      function renderArchiveCards() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = archiveItems.filter((item) => {
+          if (!q) return true;
+          return `${item.title} ${item.source} ${item.desc} ${item.keywords}`.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          archiveGrid.innerHTML = `<div class="glass empty-state">「${escapeHtml(state.search)}」に一致するUIプロンプトは見つかりませんでした。</div>`;
+          return;
+        }
+
+        archiveGrid.innerHTML = filtered.map((item) => `
+          <article class="glass archive-card">
+            <div class="card-top">
+              <div>
+                <div class="tag-row" style="margin-bottom:8px;">
+                  ${item.tags.map((t) => `<span class="tag ${t.cls}">${t.label}</span>`).join("")}
+                </div>
+                <h2 class="card-title">${item.title}</h2>
+                <span style="font-size:11.5px; color:var(--text-muted);">${item.source}</span>
+              </div>
+            </div>
+            <div class="wireframe" aria-hidden="true">${item.wireframe}</div>
+            <p class="card-desc">${item.desc}</p>
+            <div class="card-actions">
+              <button class="btn btn-primary open-tab-btn" data-open-tab="${item.id}" type="button">プロンプトを見る</button>
+              <button class="btn quick-copy-btn" data-copy-key="${item.id}" type="button">コピー</button>
+            </div>
+          </article>
+        `).join("");
+
+        archiveGrid.querySelectorAll(".open-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.openTab));
+        });
+        archiveGrid.querySelectorAll(".quick-copy-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.copyKey;
+            const prompts = buildPrompts();
+            copyText(prompts[key][state.promptLang[key]], `${key.toUpperCase()} プロンプトをコピーしました`);
+          });
+        });
+      }
+
+      function renderPrompts() {
+        const prompts = buildPrompts();
+        ["scav", "cleaner", "system"].forEach((key) => {
+          const el = document.getElementById(`prompt-${key}`);
+          if (el) el.textContent = prompts[key][state.promptLang[key]];
+        });
+      }
+
+      function applyGlassVars() {
+        const root = document.documentElement;
+        root.style.setProperty("--glass-blur", `${state.glass.blur}px`);
+        root.style.setProperty("--glass-bg-alpha", state.glass.alpha.toFixed(2));
+        root.style.setProperty("--glass-border-alpha", state.glass.border.toFixed(2));
+        root.style.setProperty("--glass-radius", `${state.glass.radius}px`);
+
+        document.getElementById("blurVal").textContent = `${state.glass.blur}px`;
+        document.getElementById("alphaVal").textContent = state.glass.alpha.toFixed(2);
+        document.getElementById("borderVal").textContent = state.glass.border.toFixed(2);
+        document.getElementById("radiusVal").textContent = `${state.glass.radius}px`;
+        document.getElementById("previewReadout").textContent = `blur(${state.glass.blur}px) / alpha ${state.glass.alpha.toFixed(2)}`;
+        renderPrompts();
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function closeMobileDrawer() {
+        sidebar.classList.remove("mobile-open");
+        mobileScrim.classList.remove("open");
+      }
+
+      // Sidebar Nav Listeners
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      collapseBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+      });
+
+      mobileMenuBtn.addEventListener("click", () => {
+        sidebar.classList.add("mobile-open");
+        mobileScrim.classList.add("open");
+      });
+
+      mobileScrim.addEventListener("click", closeMobileDrawer);
+
+      // Search
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderArchiveCards();
+      });
+
+      // Language Segment Switchers
+      document.querySelectorAll("[data-lang-switch]").forEach((group) => {
+        const key = group.dataset.langSwitch;
+        group.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.promptLang[key] = btn.dataset.lang;
+            group.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderPrompts();
+          });
+        });
+      });
+
+      // Copy Buttons
+      document.querySelectorAll(".copy-target-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.copyKey;
+          const prompts = buildPrompts();
+          copyText(prompts[key][state.promptLang[key]], "プロンプトをコピーしました");
+        });
+      });
+
+      // Build combined Markdown export
+      function buildAllMarkdown() {
+        const prompts = buildPrompts();
+        return [
+          "# 過去HTMLチャット 再現プロンプト集 (Glass Morphism UI)",
+          "",
+          `抽出対象: 「HTML構造の最適化と再構築」（2026-11-20 完了）`,
+          "",
+          "---",
+          "",
+          prompts.system.ja,
+          "",
+          "---",
+          "",
+          prompts.scav.ja,
+          "",
+          "---",
+          "",
+          prompts.cleaner.ja
+        ].join("\n");
+      }
+
+      document.getElementById("copyAllBtn").addEventListener("click", () => {
+        copyText(buildAllMarkdown(), "全3プロンプトを一括コピーしました");
+      });
+
+      document.getElementById("downloadMdBtn").addEventListener("click", () => {
+        const content = buildAllMarkdown();
+        const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "glass_morphism_ui_prompts.md";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("glass_morphism_ui_prompts.md を保存しました");
+      });
+
+      // Live Glass Tuner Sliders
+      document.getElementById("blurRange").addEventListener("input", (e) => {
+        state.glass.blur = Number(e.target.value);
+        applyGlassVars();
+      });
+      document.getElementById("alphaRange").addEventListener("input", (e) => {
+        state.glass.alpha = Number(e.target.value) / 100;
+        applyGlassVars();
+      });
+      document.getElementById("borderRange").addEventListener("input", (e) => {
+        state.glass.border = Number(e.target.value) / 100;
+        applyGlassVars();
+      });
+      document.getElementById("radiusRange").addEventListener("input", (e) => {
+        state.glass.radius = Number(e.target.value);
+        applyGlassVars();
+      });
+      document.getElementById("resetTunerBtn").addEventListener("click", () => {
+        state.glass = { blur: 20, alpha: 0.56, border: 0.13, radius: 20 };
+        document.getElementById("blurRange").value = 20;
+        document.getElementById("alphaRange").value = 56;
+        document.getElementById("borderRange").value = 13;
+        document.getElementById("radiusRange").value = 20;
+        applyGlassVars();
+        showToast("ガラス質感を初期値に戻しました");
+      });
+
+      // Modal Controls
+      document.getElementById("evidenceBtn").addEventListener("click", () => {
+        evidenceModal.classList.add("open");
+      });
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        evidenceModal.classList.remove("open");
+      });
+      evidenceModal.addEventListener("click", (e) => {
+        if (e.target === evidenceModal) evidenceModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") evidenceModal.classList.remove("open");
+      });
+
+      // Viewport-Clamped Fixed Tooltip (never clips at screen edges)
+      document.querySelectorAll("[data-tooltip]").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          if (!sidebar.classList.contains("collapsed") && window.innerWidth > 780) return;
+          const rect = el.getBoundingClientRect();
+          tooltip.textContent = el.dataset.tooltip;
+          tooltip.classList.add("visible");
+
+          const tRect = tooltip.getBoundingClientRect();
+          let left = rect.right + 12;
+          let top = rect.top + rect.height / 2 - tRect.height / 2;
+
+          if (left + tRect.width > window.innerWidth - 10) {
+            left = Math.max(10, rect.left - tRect.width - 12);
+          }
+          if (top < 10) top = 10;
+          if (top + tRect.height > window.innerHeight - 10) {
+            top = window.innerHeight - tRect.height - 10;
+          }
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        });
+        el.addEventListener("mouseleave", () => tooltip.classList.remove("visible"));
+      });
+
+      // Init
+      renderArchiveCards();
+      applyGlassVars();
+    })();
+  </script>
+</body>
+</html>
